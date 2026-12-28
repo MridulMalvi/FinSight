@@ -1,0 +1,12 @@
+[
+  {"headline":"Atlas Manufacturing wins major supply contract","instrument":"DEMO:ATLAS","sentiment":"positive","published_at":"2025-12-18T16:00:00+00:00"},
+  {"headline":"Orbit Technology reports steep losses after product launch","instrument":"DEMO:ORBIT","sentiment":"negative","published_at":"2025-12-19T14:00:00+00:00"},
+  {"headline":"Atlas Manufacturing sets shareholder meeting date","instrument":"DEMO:ATLAS","sentiment":"neutral","published_at":"2025-12-22T21:15:00+00:00"},
+  {"headline":"Orbit Technology beats earnings expectations","instrument":"DEMO:ORBIT","sentiment":"positive","published_at":"2025-12-23T15:00:00+00:00"},
+  {"headline":"Atlas Manufacturing faces fraud investigation","instrument":"DEMO:ATLAS","sentiment":"negative","published_at":"2025-12-26T16:00:00+00:00"},
+  {"headline":"Orbit Technology confirms conference schedule","instrument":"DEMO:ORBIT","sentiment":"neutral","published_at":"2025-12-29T16:00:00+00:00"},
+  {"headline":"Atlas Manufacturing profit drops despite strong sales","instrument":"DEMO:ATLAS","sentiment":"negative","published_at":"2025-12-30T15:00:00+00:00"},
+  {"headline":"Orbit Technology postpones its annual product briefing","instrument":"DEMO:ORBIT","sentiment":"neutral","published_at":"2025-12-31T15:00:00+00:00"},
+  {"headline":"Atlas transit authority announces bus routes","instrument":null,"sentiment":null,"published_at":"2025-12-31T15:00:00+00:00"},
+  {"headline":"Semiconductor industry faces rising inventory","instrument":null,"sentiment":null,"published_at":"2025-12-31T17:00:00+00:00"}
+]

@@ -1,0 +1,79 @@
+{
+  "scope": "hand-labeled synthetic headline smoke set",
+  "cases": 10,
+  "entity_correct": 10,
+  "sentiment_cases": 8,
+  "sentiment_correct": 7,
+  "rows": [
+    {
+      "headline": "Atlas Manufacturing wins major supply contract",
+      "expected_instrument": "DEMO:ATLAS",
+      "predicted_instrument": "DEMO:ATLAS",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "positive"
+    },
+    {
+      "headline": "Orbit Technology reports steep losses after product launch",
+      "expected_instrument": "DEMO:ORBIT",
+      "predicted_instrument": "DEMO:ORBIT",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "neutral"
+    },
+    {
+      "headline": "Atlas Manufacturing sets shareholder meeting date",
+      "expected_instrument": "DEMO:ATLAS",
+      "predicted_instrument": "DEMO:ATLAS",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral"
+    },
+    {
+      "headline": "Orbit Technology beats earnings expectations",
+      "expected_instrument": "DEMO:ORBIT",
+      "predicted_instrument": "DEMO:ORBIT",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "positive"
+    },
+    {
+      "headline": "Atlas Manufacturing faces fraud investigation",
+      "expected_instrument": "DEMO:ATLAS",
+      "predicted_instrument": "DEMO:ATLAS",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "negative"
+    },
+    {
+      "headline": "Orbit Technology confirms conference schedule",
+      "expected_instrument": "DEMO:ORBIT",
+      "predicted_instrument": "DEMO:ORBIT",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral"
+    },
+    {
+      "headline": "Atlas Manufacturing profit drops despite strong sales",
+      "expected_instrument": "DEMO:ATLAS",
+      "predicted_instrument": "DEMO:ATLAS",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "negative"
+    },
+    {
+      "headline": "Orbit Technology postpones its annual product briefing",
+      "expected_instrument": "DEMO:ORBIT",
+      "predicted_instrument": "DEMO:ORBIT",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral"
+    },
+    {
+      "headline": "Atlas transit authority announces bus routes",
+      "expected_instrument": null,
+      "predicted_instrument": null,
+      "expected_sentiment": null,
+      "predicted_sentiment": null
+    },
+    {
+      "headline": "Semiconductor industry faces rising inventory",
+      "expected_instrument": null,
+      "predicted_instrument": null,
+      "expected_sentiment": null,
+      "predicted_sentiment": null
+    }
+  ]
+}
