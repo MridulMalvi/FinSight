@@ -10,3 +10,14 @@ ENV/
 
 # Temporary / Log files
 *.log
+
+.env
+/finsight-v2.db*
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+/evaluation/generated/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.env
+/frontend/.env.local

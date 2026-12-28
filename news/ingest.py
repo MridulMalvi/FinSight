@@ -68,7 +68,18 @@ def fetch_rss(urls: Iterable[str], timeout: int = 15) -> List[NewsArticle]:
         raise ImportError("feedparser is required for RSS ingestion")
     articles = []
     for url in urls:
-        feed = feedparser.parse(url)
+        import requests
+
+        with requests.get(url, stream=True, timeout=(4, timeout), allow_redirects=False) as response:
+            response.raise_for_status()
+            if response.status_code != 200:
+                raise ValueError("Expected an RSS response with status 200")
+            body = bytearray()
+            for chunk in response.iter_content(32_768):
+                body.extend(chunk)
+                if len(body) > 1_000_000:
+                    raise ValueError("RSS feed exceeds 1 MB")
+        feed = feedparser.parse(bytes(body))
         source = getattr(feed.feed, "title", "RSS")
         for e in feed.entries:
             title = getattr(e, "title", "").strip()
