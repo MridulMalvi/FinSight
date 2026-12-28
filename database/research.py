@@ -5,9 +5,11 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
+from dotenv import load_dotenv
 from sqlalchemy import Connection, Engine, create_engine, event, text
 
 MIGRATIONS = Path(__file__).resolve().parent / "migrations"
+load_dotenv(MIGRATIONS.parents[1] / ".env")
 
 
 def utc_now() -> str:
@@ -80,3 +82,4 @@ def prune_operational_records(engine: Engine, before: str) -> None:
                 AND newer.source = pipeline_runs.source AND newer.status = 'success'
                 AND newer.finished_at > pipeline_runs.finished_at))""", before=before)
         run(conn, "DELETE FROM api_quotas WHERE period < :day", day=before[:10])
+        run(conn, "DELETE FROM inference_runs WHERE started_at < :before", before=before)
