@@ -5,7 +5,7 @@ REQUIRED = ["date", "open", "high", "low", "close", "volume"]
 
 
 class CSVMarketDataProvider:
-    def get_historical_data(self, file_path: str) -> pd.DataFrame:
+    def read_raw(self, file_path: str) -> pd.DataFrame:
         """
         Load OHLCV data from CSV.  Handles three export formats found in the dataset:
 
@@ -24,7 +24,7 @@ class CSVMarketDataProvider:
             Date,,,...
             2020-01-01,<adj_close>,<close>,<high>,<low>,<open>,<volume>
         """
-        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+        with open(file_path, "r", encoding="utf-8-sig") as f:
             raw_lines = [f.readline() for _ in range(6)]
 
         stripped = [l.strip() for l in raw_lines]
@@ -45,7 +45,10 @@ class CSVMarketDataProvider:
         missing = [c for c in REQUIRED if c not in df.columns]
         if missing:
             raise ValueError(f"Missing columns: {missing}")
+        return df
 
+    def get_historical_data(self, file_path: str) -> pd.DataFrame:
+        df = self.read_raw(file_path)
         df["date"] = pd.to_datetime(df["date"], errors="coerce")
         for col in ["open", "high", "low", "close", "volume"]:
             df[col] = pd.to_numeric(df[col], errors="coerce")
@@ -68,7 +71,7 @@ class CSVMarketDataProvider:
         # Data rows have 7 values: date, adj_close, close, high, low, open, volume
         if h0.startswith("date,price,"):
             cols = ["date", "adj_close", "close", "high", "low", "open", "volume"]
-            return pd.read_csv(file_path, names=cols, skiprows=2, header=None)
+            return pd.read_csv(file_path, names=cols, skiprows=1, header=None)
 
         # ── Format A variant: "Date,...Adj Close,Close,..." without "Price" ────
         if h0.startswith("date,") and "close" in h0:
