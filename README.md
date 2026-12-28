@@ -1,204 +1,125 @@
-# FinSight AI — Multi-Horizon Stock Prediction & News Intelligence Engine
+# FinSight AI 2.0
 
-**FinSight AI** is an advanced quantitative machine learning and natural language processing (NLP) platform designed for probabilistic stock-direction forecasting (`UP`, `NEUTRAL`, `DOWN`), real-time financial news intelligence, company-aware semantic impact analysis, and multi-horizon target price forecasting.
+FinSight is a financial research workspace for historical market data, company news, probabilistic direction forecasts and offline strategy evaluation. It makes the data source, forecast horizon, model version, test period and simulation assumptions visible alongside the results.
 
-The platform combines a **FastAPI** backend, an ensemble of **XGBoost + LightGBM** classifiers, Indian market & global data providers (**Yahoo Finance** & historical CSV ingestion), domain-specific **Indian financial NLP**, **role-based access control (RBAC)**, **per-user analysis quotas**, and a **fintech glassmorphism web dashboard**.
+![FinSight market overview with synthetic data](docs/screenshots/market-overview.png)
 
----
+## Run the demo
 
-## 🌟 Key Features
-
-### 1. Multi-Horizon ML Forecasting
-Dedicated retrained ensemble models provide calibrated directional probabilities and projected price targets for four distinct forecast windows:
-- **Next Day** (1 trading day, `stock_model_1d.joblib`)
-- **1 Week** (5 trading days, `stock_model_5d.joblib`)
-- **15 Days** (10 trading days, `stock_model_10d.joblib`)
-- **1 Month** (21 trading days, `stock_model_21d.joblib`)
-- **News-Enhanced Next Day** (1 trading day with live sentiment, `stock_model_1d_news.joblib`)
-
-### 2. Trained on 10 Benchmark Company Datasets
-Trained on **44,658 combined trading sessions** across 10 diverse Indian equities and index ETFs:
-1. **ASHOKLEY** — Ashok Leyland Ltd (Automotive / Commercial Vehicles & EVs)
-2. **BEL** — Bharat Electronics Ltd (Aerospace & Defence Electronics PSU)
-3. **GOLDBEES** — Nippon India ETF Gold BeES (Precious Metals / Gold Commodity)
-4. **HUDCO** — Housing and Urban Development Corp Ltd (Housing & Urban Infra Lending PSU)
-5. **IDBI** — IDBI Bank Ltd (Banking & Strategic Disinvestment candidate)
-6. **IOC** — Indian Oil Corporation Ltd (Oil Refining & Retail Fuel Marketing PSU)
-7. **IRFC** — Indian Railway Finance Corporation Ltd (Railway Capex Financing PSU)
-8. **MID150BEES** — Nippon India ETF Nifty Midcap 150 (Broader Market Midcap Index)
-9. **POWERGRID** — Power Grid Corporation of India Ltd (Power Transmission Utility PSU)
-10. **SUZLON** — Suzlon Energy Ltd (Renewable Wind Turbine Manufacturing & EPC)
-
-### 3. Dual-Engine Intelligence (Technical + NLP News)
-- **43-Feature Quantitative Pipeline**:
-  - **Returns**: 1d, 3d, 5d, 10d, 20d, 30d, 60d
-  - **Momentum & Oscillators**: RSI, MACD, MACD Signal, MACD Hist, Stochastic Oscillator, Commodity Channel Index (CCI), Williams %R
-  - **Volatility & Trend**: Bollinger Bands (Width & %B), Average True Range (ATR %), 20-Day Realized Volatility, Daily Range, ADX, Moving Average Deviations (SMA-20, SMA-50, SMA-200), Price Acceleration
-  - **Structural & Volume Flow**: On-Balance Volume (OBV), Volume Ratio, Ichimoku Cloud Direction, Price vs Cloud, 52-Week Range Position, % from 52-Week High, 10-day Momentum
-  - **News & Sentiment Indicators**: 12 aggregated features (sentiment score, impact, importance, volume, positive/negative ratios, event counters)
-- **Company-Aware Semantic Engine**:
-  - Maps news to company-specific themes (e.g. defense orders for BEL, CV sales for ASHOKLEY, GRMs for IOC, WTG orders for SUZLON, PMAY outlays for HUDCO, disinvestment for IDBI, railway capex for IRFC).
-  - Directional sensitivity weights (`[-1.0, +1.0]`) scale probability distributions and price targets.
-
-
-### 4. Balanced, Anti-Bias Machine Learning
-- **SMOTE & Resampling**: Eliminates majority-class (`NEUTRAL`) bias by balancing training samples across all classes.
-- **Soft-Voting Ensemble**: 55% XGBoost + 45% LightGBM booster ensemble.
-- **Per-Class Threshold Calibration**: Calibrated decision boundaries ensure balanced recall (>30%) for `DOWN`, `NEUTRAL`, and `UP`.
-
-### 5. Security, Governance & Quota Management
-- **Strict Access Control**: Public registration is disabled. Accounts are provisioned exclusively by administrators.
-- **Per-User Quota Enforcement**: Regular users receive a quota of **7 stock analyses**, with visual progress tracking and modal alerts.
-- **Audit Logging & Activity Tracking**: Every forecast is recorded in the audit database with user identity, ticker symbol, probabilities, and price targets.
-
----
-
-
-## 🏗️ Project Structure
-
-```text
-stock_ai_news_engine/
-├── README.md                       # Comprehensive system documentation
-└── stock_ai/                       # Application root
-    ├── api/                        # REST API Layer (FastAPI)
-    │   ├── admin.py                # Admin dashboard, audit logs, and user management
-    │   ├── auth.py                 # Bearer token authentication & JWT sessions
-    │   └── main.py                 # Core prediction routes and frontend static mount
-    ├── config/                     # Configuration & environment loaders
-    │   └── settings.py
-    ├── data/
-    │   ├── models/                 # Trained Ensemble joblib bundles (.joblib)
-    │   │   ├── stock_model.joblib          # Default 1d alias
-    │   │   ├── stock_model_1d.joblib       # Dedicated next-day model
-    │   │   ├── stock_model_5d.joblib       # Dedicated 1-week model
-    │   │   ├── stock_model_10d.joblib      # Dedicated 15-day model
-    │   │   ├── stock_model_21d.joblib      # Dedicated 1-month model
-    │   │   └── stock_model_1d_news.joblib  # News-enhanced 1-day model
-    │   ├── raw/                    # 10 lifetime benchmark CSV datasets
-    │   │   ├── ASHOKLEY_lifetime_historical.csv
-    │   │   ├── BEL_lifetime_historical.csv
-    │   │   ├── GOLDBEES_lifetime_historical.csv
-    │   │   ├── HUDCO_lifetime_historical.csv
-    │   │   ├── IDBI_lifetime_historical.csv
-    │   │   ├── IOC_lifetime_historical.csv
-    │   │   ├── IRFC_lifetime_historical.csv
-    │   │   ├── MID150BEES_lifetime_historical.csv
-    │   │   ├── POWERGRID_lifetime_historical.csv
-    │   │   └── SUZLON_lifetime_historical.csv
-    │   └── finsight_ai.db          # Local SQLite database (auto-initialized)
-    ├── database/                   # Database abstraction layer
-    │   ├── connection.py           # MySQL engine setup with zero-config SQLite fallback
-    │   ├── models.py               # SQLAlchemy models (User, UserActivity, AllowedSymbol)
-    │   └── schema.sql              # Database table schemas
-    ├── features/                   # Technical indicator computations
-    │   └── technical.py            # 43 technical & statistical feature extractors
-    ├── frontend/                   # Web application
-    │   └── index.html              # Vanilla JS/CSS glassmorphic dashboard
-    ├── ingestion/                  # Market data ingestion
-    │   ├── csv_provider.py         # Multi-format historical CSV parser (Handles formats A, B, C)
-    │   └── yfinance_provider.py    # Real-time Yahoo Finance market data provider
-    ├── ml/                         # Machine learning engine
-    │   ├── dataset.py              # Balanced dataset preparation & SMOTE resampling
-    │   ├── model.py                # EnsembleModel (XGBoost 55% + LightGBM 45%)
-    │   ├── predict.py              # Probabilistic inference & multi-horizon projections
-    │   └── train.py                # Walk-forward CV & threshold calibration
-    ├── news/                       # NLP & News Intelligence Engine
-    │   ├── company_context.py      # 10 company profiles, aliases, and sensitivity weights
-    │   ├── features.py             # Entity matching & time-decayed feature aggregator
-    │   ├── models.py               # NewsArticle dataclass schemas
-    │   ├── nlp.py                  # Lexicon analyzer with Indian financial overrides
-    │   ├── provider.py             # Unified news fetcher
-    │   ├── semantic.py             # Sector theme detection & company impact engine
-    │   └── yahoo.py                # Yahoo Finance news provider & precision query builder
-    ├── scripts/                    # Automation and management scripts
-    │   └── retrain_all.py          # Complete multi-horizon retraining pipeline
-    └── requirements.txt            # Python dependencies
-```
-
----
-
-## 🚀 Quick Start Guide
-
-### 1. Prerequisites
-- **Python 3.10, 3.11, or 3.12**
-- Git
-- Optional: MySQL 8.0+ (Automatic zero-setup fallback to SQLite at `stock_ai/data/finsight_ai.db`)
-
-### 2. Clone the Repository
-```bash
-git clone https://github.com/GravitInfo/FinSight_AI.git
-cd FinSight_AI
-```
-
-### 3. Virtual Environment Setup
-- **Windows (PowerShell):**
-  ```powershell
-  python -m venv stock_ai\.venv
-  .\stock_ai\.venv\Scripts\Activate.ps1
-  ```
-- **Linux / macOS:**
-  ```bash
-  python3 -m venv stock_ai/.venv
-  source stock_ai/.venv/bin/activate
-  ```
-
-### 4. Install Dependencies
-```bash
-pip install -r stock_ai/requirements.txt
-```
-
-### 5. Run the Application
-From the `stock_ai/` directory:
-```bash
-cd stock_ai
-uvicorn api.main:app --reload --port 8000
-```
-
-Access the application:
-- **Web Dashboard**: [http://localhost:8000](http://localhost:8000)
-- **Interactive Swagger Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **API Redoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
-
----
-
-## 🔐 Default Access & User Governance
-
-The system starts with an initialized administrator account:
-
-| Username | Default Password | Role | Analysis Quota | Capabilities |
-| :--- | :--- | :--- | :--- | :--- |
-| `admin` | `admin123` | **Admin** | **Unlimited** | Full prediction access, Admin Panel, User Provisioning, System Audit Logs |
-
-### User Management Workflow:
-1. Sign in with the `admin` account.
-2. Open the **Admin Panel** via the shield icon in the navigation bar.
-3. In the **Users** tab, click **+ Add User** to provision a new user.
-4. Newly provisioned users receive a lifetime quota of **7 stock analyses** with isolated tracking.
-
----
-
-## 🧠 Model Training & Retraining
-
-You can retrain all multi-horizon models using `scripts/retrain_all.py`:
+Use Python 3.12 and Node.js 24. The demo starts with synthetic, fixed-seed prices and fictional headlines. A local SQLite database stores the records. The demo needs no API key, downloads no market data and performs no training on startup.
 
 ```bash
-cd stock_ai
-
-# Full retrain with cross-validation (all 10 companies):
-python scripts/retrain_all.py
-
-# Fast retrain (skipping cross-validation folds):
-python scripts/retrain_all.py --no-cv
+python -m venv .venv
+# Activate .venv for your shell.
+python -m pip install -r requirements-v2.txt
+python -m pipelines.demo
+python -m uvicorn api.v2:app --host 127.0.0.1 --port 8000
 ```
 
-To train an individual horizon manually:
+In another terminal:
+
 ```bash
-python -m ml.train \
-  --data-dir data/raw \
-  --horizon 1 \
-  --threshold 0.012 \
-  --output data/models/stock_model_1d.joblib
+cd frontend
+npm ci
+npm run dev
 ```
 
----
+Open [the workspace](http://localhost:5173) or [the OpenAPI explorer](http://localhost:8000/docs). To run the bundled demo against local PostgreSQL instead, use `docker compose up --build` and open [the containerized frontend](http://localhost:4173). Supabase settings enable sign-in, private watchlists and role-restricted model operations. The assistant also requires an OpenRouter key.
 
+## System architecture
+
+```mermaid
+flowchart LR
+    CSV[Local CSV] --> Job[Scheduled or manual ingestion]
+    YF[Operator-enabled Yahoo] --> Job
+    RSS[Approved RSS] --> Job
+    Demo[Synthetic fixture] --> Job
+    Job --> Validate[Exchange calendar and data quality]
+    Validate --> Store[(PostgreSQL or local SQLite)]
+    Validate --> Quality[Run logs and quality reports] --> Store
+    Store --> Offline[Local CPU training and evaluation]
+    Offline --> Registry[Model registry and portable artifacts] --> Store
+    Store --> Batch[Batch inference and outcome reconciliation] --> Store
+    Store --> API[FastAPI v2]
+    Auth[Supabase Auth] --> API
+    API --> Web[React and TypeScript workspace]
+    API --> Free[OpenRouter free router]
+```
+
+```mermaid
+flowchart LR
+    Bars[Validated completed sessions] --> Features[Causal feature windows]
+    Features --> Labels[Exact exchange-session labels]
+    Labels --> Fold[Purged expanding-window evaluation]
+    Fold --> Fit[Fit selected portable candidate]
+    Fit --> Cal[Separate temperature calibration]
+    Cal --> Gate[Development-set eligibility]
+    Cal --> Test[Untouched test and simulation]
+    Gate --> Manual[Manual promotion or rollback]
+    Manual --> Forecast[Batch forecast and feature terms]
+    Forecast --> Realized[Reconcile after maturity]
+    Realized --> Monitor[Accuracy, Brier and drift monitoring]
+```
+
+The market store is keyed by instrument and exchange session. Provider adapters handle the input format. Ingestion preserves acquisition and market-close timestamps, records the processing version and quarantines conflicting sessions. Missing trading sessions are counted and remain missing. A Yahoo refresh overlaps the last accepted watermark by seven days to accommodate recent corrections. Schema changes are versioned SQL. The hosted API uses PostgreSQL with a bounded connection pool.
+
+| Storage | Tables |
+| --- | --- |
+| Catalog and observations | `instruments`, `market_prices`, `financial_news`, `news_sentiment` |
+| Processing and operations | `technical_features`, `pipeline_runs`, `data_quality_reports`, `inference_runs` |
+| Model and assessment | `training_runs`, `model_registry`, `champions`, `model_promotions`, `predictions`, `realized_outcomes`, `backtest_runs`, `evaluation_metrics` |
+| User data and request budgets | `users`, `watchlists`, `alerts`, `user_feedback`, `api_quotas` |
+
+The PostgreSQL schema is private by default. RLS is enabled on user-owned tables. The API verifies bearer tokens with Supabase and scopes account queries by the verified user ID. The schema owner is used for server connections. No direct browser access to the research database is required.
+
+## Evaluation
+
+Each horizon predicts DOWN, NEUTRAL or UP from session-close price features. The fixed thresholds are ±0.8%, ±1.8%, ±2.8% and ±4.2% for 1, 5, 10 and 20 sessions. Thresholds can be supplied before training. The trainer splits all instruments by date, purges labels that cross the next partition, fits scaling and selects the logistic feature set inside expanding folds, then learns a temperature on a later calibration window. A separate holdout scores the calibrated probabilities. The median train-window volatility defines the regime breakdown.
+
+The trainer compares the majority prior, one-session momentum, logistic variants, Random Forest, XGBoost, LightGBM and a 55/45 booster ensemble. Logistic variants are eligible for portable deployment. Their pre-test gate requires at least 100 calibration observations, log loss no worse than the majority prior and macro F1 at least as high. Promotion is manual. For example, the 20-session archive candidate cleared its development gate but lost to the majority prior on holdout log loss.
+
+| Horizon | Archive rows | Archive accuracy | Archive macro F1 | Archive log loss | Archive prior log loss | Synthetic accuracy |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 session | 1,275 | 43.14% | 0.288 | 1.075 | 1.087 | 43.67% |
+| 5 sessions | 1,272 | 42.85% | 0.304 | 1.077 | 1.089 | 40.44% |
+| 10 sessions | 1,266 | 42.73% | 0.272 | 1.072 | 1.082 | 43.76% |
+| 20 sessions | 1,254 | 41.39% | 0.290 | 1.087 | 1.079 | 44.67% |
+
+The archive benchmark uses ASHOKLEY, BEL and POWERGRID CSVs for January 2017 through December 2025. The holdout starts from March to April 2024 depending on horizon and ends in December 2025. The synthetic benchmark uses three fictional instruments with 1,255 US exchange sessions per instrument. Exact periods, model comparisons, Brier scores, ROC-AUC, class reports, confusion matrices and reliability bins appear in the measured reports. [Archive benchmark](evaluation/archive_benchmark.json) · [Synthetic benchmark](evaluation/demo/benchmark.json) · [Archive input quality](evaluation/archive_quality.json)
+
+![Model evaluation with a held-out confusion matrix and calibration diagram](docs/screenshots/model-evaluation.png)
+
+The baseline news classifier matched 10 of 10 entities and 7 of 8 sentiment labels on a small, hand-labeled fictional smoke set. This measures fixture correctness only. The underlying sentiment engine is lexicon-based and the company assignment requires a matched name or alias. Publication and acquisition must both precede a research cutoff. [News smoke results](evaluation/news_smoke.json)
+
+## Simulation and monitoring
+
+The simulator reads held-out forecasts and places simulated orders at the next session's open. It uses whole shares, one long position, a holding period in exchange sessions, and a configurable position cap, fee and slippage on both sides. It rejects incomplete execution calendars and ranges with declared splits. It marks equity daily, stores a gross buy-and-hold benchmark and reports drawdown, costs, volatility, Sharpe ratio and closed-trade win rate. The published Atlas 20-session synthetic replay returned 3.73% against a 15.17% synthetic benchmark over its recorded holdout, with two closed trades. The fixture demonstrates the mechanics and uses a fixed, selected universe.
+
+The registry stores dataset fingerprints, periods, thresholds, package versions, model coefficients and calibration. Inference returns class logit contributions and normalized entropy. Realized outcomes require the exact target close, a complete price path and an elapsed horizon. Monitoring reports failures, missing-feature rates, prediction and feature PSI, and changes in realized accuracy and Brier score when there are enough observations.
+
+## Data and operating limits
+
+The published portfolio demo packages original synthetic data, fictional headlines and benchmarks. The archive data and earlier app remain available for local research. Check the rights of every non-synthetic source before enabling ingestion or redistribution. The archive's point-in-time revision history and corporate-action coverage are unknown. The pipeline stores reported splits, dividends and adjusted closes, excludes known split crossings, and uses close prices for directional labels. It does not use retrospectively adjusted prices to build features.
+
+The model uses price-derived inputs. The application exposes benchmark comparisons and news aggregates separately; the benchmarks do not establish an out-of-sample benefit from putting those signals into the model. The assistant uses bounded database observations, displays source timestamps and is limited to OpenRouter's free router. Provider capacity, data coverage, model training and verification limitations are listed in the deployment and implementation notes.
+
+## Development and deployment
+
+- [API and reproducibility guide](docs/research.md)
+- [Zero-budget deployment with Supabase, Render, Cloudflare Pages and GitHub Actions](docs/deployment.md)
+- [Implementation plan and audit](IMPLEMENTATION_PLAN.md)
+- [Portfolio bullets and technical interview questions](docs/interview.md)
+
+```bash
+python -m pip install -r requirements-v2-dev.txt
+python -m pytest -q
+python -m pipelines.audit
+cd frontend
+npm ci
+npm run lint
+npm run build
+```
+
+FinSight is for historical research and education. Forecast probabilities and simulated results are uncertain, and the application has no brokerage connection.
+
+Charts by [TradingView Lightweight Charts](https://www.tradingview.com/lightweight-charts/).

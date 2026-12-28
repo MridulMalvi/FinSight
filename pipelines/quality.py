@@ -7,13 +7,27 @@ from ingestion.csv_provider import REQUIRED
 PRICES = ["open", "high", "low", "close"]
 
 
-def validate_bars(raw: pd.DataFrame, sessions=None) -> tuple[pd.DataFrame, dict]:
+def session_dates(values: pd.Series, exchange_timezone: str = "UTC") -> pd.Series:
+    if isinstance(values.dtype, pd.DatetimeTZDtype):
+        return values.dt.tz_convert(exchange_timezone).dt.tz_localize(None).dt.normalize()
+    if pd.api.types.is_datetime64_dtype(values.dtype):
+        return values.dt.normalize()
+    strings = values.astype("string")
+    offset_aware = strings.str.contains(r"[T ].*(?:Z|[+-]\d{2}:?\d{2})$", case=False, na=False)
+    local = pd.to_datetime(strings.where(~offset_aware), format="mixed", errors="coerce").dt.normalize()
+    if offset_aware.any():
+        aware = pd.to_datetime(strings[offset_aware], format="mixed", errors="coerce", utc=True)
+        local.loc[offset_aware] = aware.dt.tz_convert(exchange_timezone).dt.tz_localize(None).dt.normalize()
+    return local
+
+
+def validate_bars(raw: pd.DataFrame, sessions=None, exchange_timezone: str = "UTC") -> tuple[pd.DataFrame, dict]:
     missing_columns = sorted(set(REQUIRED) - set(raw.columns))
     if missing_columns:
         raise ValueError(f"Missing columns: {missing_columns}")
     optional = [name for name in ("adj_close", "dividend", "split") if name in raw]
     bars = raw[REQUIRED + optional].copy()
-    bars["date"] = pd.to_datetime(bars["date"], format="mixed", errors="coerce").dt.normalize()
+    bars["date"] = session_dates(bars["date"], exchange_timezone)
     numeric = REQUIRED[1:] + optional
     bars[numeric] = bars[numeric].apply(pd.to_numeric, errors="coerce")
     missing = bars[REQUIRED].isna().any(axis=1)

@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: finsight
+      POSTGRES_USER: finsight
+      POSTGRES_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:-finsight-local-only}
+    volumes:
+      - finsight-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finsight -d finsight"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  seed:
+    build: .
+    command: ["python", "-m", "pipelines.demo"]
+    environment: &database
+      FINSIGHT_DATABASE_URL: postgresql+psycopg://finsight:${LOCAL_POSTGRES_PASSWORD:-finsight-local-only}@postgres/finsight
+      FINSIGHT_MODE: demo
+      FREE_ONLY_MODE: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  backend:
+    build: .
+    environment:
+      <<: *database
+      FINSIGHT_CORS_ORIGINS: http://localhost:4173,http://127.0.0.1:4173
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+  frontend:
+    build:
+      context: frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+        VITE_SUPABASE_URL: ${SUPABASE_URL:-}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4173:80"
+volumes:
+  finsight-db:

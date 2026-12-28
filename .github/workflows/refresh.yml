@@ -1,0 +1,37 @@
+name: Refresh stored research data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 22 * * 1-5"
+permissions:
+  contents: read
+concurrency:
+  group: finsight-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: vars.FINSIGHT_REFRESH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      FINSIGHT_DATABASE_URL: ${{ secrets.FINSIGHT_DATABASE_URL }}
+      FINSIGHT_MODE: ${{ vars.FINSIGHT_MODE || 'demo' }}
+      FINSIGHT_HOSTED: "true"
+      FREE_ONLY_MODE: "true"
+      FINSIGHT_ALLOW_YAHOO: ${{ vars.FINSIGHT_ALLOW_YAHOO }}
+      FINSIGHT_REFRESH_INSTRUMENTS: ${{ vars.FINSIGHT_REFRESH_INSTRUMENTS }}
+      FINSIGHT_RSS_URLS: ${{ vars.FINSIGHT_RSS_URLS }}
+      FINSIGHT_RETENTION_DAYS: ${{ vars.FINSIGHT_RETENTION_DAYS || '120' }}
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-v2*.txt
+      - run: python -m pip install -r requirements-v2.txt
+      - if: env.FINSIGHT_MODE == 'research' && env.FINSIGHT_ALLOW_YAHOO == 'true'
+        run: python -m pip install -r requirements-v2-yahoo.txt
+      - run: python -m pipelines.refresh

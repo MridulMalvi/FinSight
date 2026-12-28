@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+**/__pycache__
+**/*.pyc
+data
+evaluation/generated
+evaluation/full-demo
+finsight-v2.db*
+frontend/node_modules
+frontend/dist
+frontend/.env*
+.pytest_cache
+.venv

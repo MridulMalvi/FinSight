@@ -15,7 +15,7 @@ import pandas as pd
 from database.research import dump, get_engine, migrate, prune_operational_records, run, utc_now
 from ingestion.csv_provider import CSVMarketDataProvider
 from pipelines.catalog import CATALOG, Instrument, seed_catalog, sessions
-from pipelines.quality import validate_bars
+from pipelines.quality import session_dates, validate_bars
 
 log = logging.getLogger(__name__)
 PROCESSING_VERSION = "ohlcv-v1"
@@ -39,7 +39,7 @@ class CSVPrices:
         if self.path.stat().st_size > 12_000_000:
             raise ValueError("CSV exceeds 12 MB")
         raw = CSVMarketDataProvider().read_raw(str(self.path))
-        dates = pd.to_datetime(raw["date"], format="mixed", errors="coerce")
+        dates = session_dates(raw["date"], instrument.timezone)
         return raw.loc[dates.between(start, end) | dates.isna()]
 
 
@@ -123,7 +123,7 @@ def ingest(engine, provider: PriceProvider, instrument: Instrument, start: str, 
         if schedule.empty:
             raise ValueError("No completed exchange sessions in the requested interval")
         raw = fetch_with_retry(provider, instrument, start, schedule.index[-1].date().isoformat())
-        bars, report = validate_bars(raw, schedule.index)
+        bars, report = validate_bars(raw, schedule.index, instrument.timezone)
         report["expected_last_session"] = schedule.index[-1].date().isoformat()
         report["fresh"] = report["last_session"] == report["expected_last_session"]
         if bars.empty:

@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: finsight-ai-research
+    runtime: docker
+    plan: free
+    autoDeployTrigger: "off"
+    healthCheckPath: /health
+    envVars:
+      - key: FINSIGHT_HOSTED
+        value: "true"
+      - key: FINSIGHT_MODE
+        value: demo
+      - key: FREE_ONLY_MODE
+        value: "true"
+      - key: FINSIGHT_DATABASE_URL
+        sync: false
+      - key: FINSIGHT_CORS_ORIGINS
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false

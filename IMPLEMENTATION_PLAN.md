@@ -48,6 +48,25 @@ flowchart LR
 9. Ground a quota-limited research assistant in stored observations.
 10. Run tests, document results and package the free deployment.
 
+## Phase results
+
+| Phase | Delivered evidence |
+| --- | --- |
+| 1 · Audit | Raw CSV quality report and source audit. Legacy root, health and symbol routes returned HTTP 200 in a local smoke test. Legacy model performance remains unverified. |
+| 2 · ETL and storage | Instrument catalog, transactional upserts, provider retry, versioned private PostgreSQL schema and operational records. The demo catalog produced 1,255 validated sessions for each synthetic instrument. |
+| 3 · Point-in-time research | Regression tests exercise future price changes, grouped dates, overlapping label intervals, holiday calendars and missing observations. |
+| 4 · Prediction and evaluation | Full model comparison completed on synthetic and archive datasets. The portable archive candidates scored 41.39% to 43.14% accuracy. The 20-session candidate lost to the prior baseline on holdout log loss. |
+| 5 · Replay | Twelve synthetic instrument/horizon simulations using fixed assumptions. Regression tests verify next-open execution and that earlier equity is independent of future price changes. |
+| 6 · News | Lexicon and entity evaluation on ten hand-labeled synthetic headlines. Seven of eight sentiment labels and ten of ten entity assignments matched. |
+| 7 · Lifecycle | Registry, promotion and rollback, batch forecasts, maturity reconciliation, feature and probability drift, and operational retention. |
+| 8 · Workspace | Swagger and nine browser-tested React views. Headless testing used the production bundle with requests handled by the real FastAPI test client. |
+| 9 · Research assistant | Deterministic source extraction, fixed free routing, and transactional account and global quotas. Verified with mocked router responses. |
+| 10 · Packaging | PostgreSQL integration, CI workflows, Docker and free service configuration, two benchmark reports, screenshots, and portfolio and interview material. Cloud accounts and live provider checks remain unconfigured. |
+
+The v2 deployment uses the portable model path. Existing SQLite accounts and executable model bundles stay in the legacy workflow. Historical archive adjustment and revision histories are incomplete. News and benchmark data are available for research, with price-only inputs in promoted forecast candidates until there is enough point-in-time data to evaluate additional features.
+
+The final Pytest run passed 16 tests, including PostgreSQL 17 migrations, idempotent loading, full demo seeding and API reads on PostgreSQL. Two credentialed live tests were skipped. Python lint and scoped type checks, frontend lint and production build, and desktop and mobile browser checks passed. The Compose, Render and GitHub Actions files parsed successfully. Docker image execution and cloud deployment were outside the local verification environment.
+
 ## Free deployment checks
 
 - Cloudflare Pages Free lists 500 builds per month and one concurrent build. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/)
