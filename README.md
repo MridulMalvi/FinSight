@@ -24,7 +24,7 @@ npm ci
 npm run dev
 ```
 
-Open [the workspace](http://localhost:5173) or [the OpenAPI explorer](http://localhost:8000/docs). To run the bundled demo against local PostgreSQL instead, use `docker compose up --build` and open [the containerized frontend](http://localhost:4173). Supabase settings enable sign-in, private watchlists and role-restricted model operations. The assistant also requires an OpenRouter key.
+Open [the workspace](http://localhost:5173) or [the OpenAPI explorer](http://localhost:8000/docs). For the Docker Compose demo, set `LOCAL_POSTGRES_PASSWORD` to a randomly generated URL-safe value in your shell or local `.env`. Run `docker compose up --build` and open [the containerized frontend](http://localhost:4173). Supabase settings enable sign-in, private watchlists and role-restricted model operations. The assistant also requires an OpenRouter key.
 
 ## System architecture
 

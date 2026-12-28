@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: finsight
       POSTGRES_USER: finsight
-      POSTGRES_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:-finsight-local-only}
+      POSTGRES_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:?Set LOCAL_POSTGRES_PASSWORD to a URL-safe random password}
     volumes:
       - finsight-db:/var/lib/postgresql/data
     healthcheck:
@@ -16,7 +16,7 @@ services:
     build: .
     command: ["python", "-m", "pipelines.demo"]
     environment: &database
-      FINSIGHT_DATABASE_URL: postgresql+psycopg://finsight:${LOCAL_POSTGRES_PASSWORD:-finsight-local-only}@postgres/finsight
+      FINSIGHT_DATABASE_URL: postgresql+psycopg://finsight:${LOCAL_POSTGRES_PASSWORD:?Set LOCAL_POSTGRES_PASSWORD to a URL-safe random password}@postgres/finsight
       FINSIGHT_MODE: demo
       FREE_ONLY_MODE: "true"
     depends_on:
